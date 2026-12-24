@@ -10,6 +10,7 @@ import (
 )
 
 const (
+	paramReadAheadKB                 = "readAheadKB"
 	paramReaddirPrefetch             = "readdirPrefetch"
 	paramReaddirPrefetchMaxFiles     = "readdirPrefetchMaxFiles"
 	paramReaddirPrefetchMaxFileBytes = "readdirPrefetchMaxFileBytes"
@@ -18,6 +19,7 @@ const (
 )
 
 type mountTuning struct {
+	ReadAheadKB                 string
 	ReaddirPrefetchGiven        bool
 	ReaddirPrefetch             bool
 	ReaddirPrefetchMaxFiles     string
@@ -27,6 +29,16 @@ type mountTuning struct {
 }
 
 func effectiveMountTuning(values map[string]string) (mountTuning, error) {
+	// Keep an omitted option distinct from explicit zero, which disables
+	// kernel read-ahead. The CLI accepts unsigned decimal KiB.
+	var readAheadKB string
+	if raw, ok := values[paramReadAheadKB]; ok {
+		n, err := strconv.ParseUint(strings.TrimSpace(raw), 10, 32)
+		if err != nil {
+			return mountTuning{}, status.Errorf(codes.InvalidArgument, "%s must be a non-negative 32-bit integer", paramReadAheadKB)
+		}
+		readAheadKB = strconv.FormatUint(n, 10)
+	}
 	readdirPrefetch, readdirPrefetchGiven, err := optionalBoolParam(values, paramReaddirPrefetch)
 	if err != nil {
 		return mountTuning{}, err
@@ -48,6 +60,7 @@ func effectiveMountTuning(values map[string]string) (mountTuning, error) {
 		return mountTuning{}, err
 	}
 	return mountTuning{
+		ReadAheadKB:                 readAheadKB,
 		ReaddirPrefetchGiven:        readdirPrefetchGiven,
 		ReaddirPrefetch:             readdirPrefetch,
 		ReaddirPrefetchMaxFiles:     maxFiles,
@@ -111,6 +124,9 @@ func optionalPositiveDurationParam(values map[string]string, key string) (string
 }
 
 func (m mountTuning) addToVolumeContext(ctx map[string]string) {
+	if m.ReadAheadKB != "" {
+		ctx[paramReadAheadKB] = m.ReadAheadKB
+	}
 	if m.ReaddirPrefetchGiven {
 		ctx[paramReaddirPrefetch] = strconv.FormatBool(m.ReaddirPrefetch)
 	}

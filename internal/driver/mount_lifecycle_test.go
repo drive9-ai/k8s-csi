@@ -112,6 +112,7 @@ func TestMountLaunchPreservesAllDrive9MountArgs(t *testing.T) {
 		"--profile", "coding-agent",
 		"--local-root", "/var/lib/drive9-csi/local/" + request.VolumeID,
 		"--perf-dir", "/var/lib/drive9-csi/perf/volume",
+		"--read-ahead-kb", "16384",
 		"--readdir-prefetch",
 		"--readdir-prefetch-max-files", "64",
 		"--readdir-prefetch-max-file-bytes", "50000",
@@ -556,6 +557,7 @@ func validMountLaunchRequest(t *testing.T) mountLaunchRequest {
 		PerfDir:       "/var/lib/drive9-csi/perf/volume",
 		Tuning: mountTuning{
 			ReaddirPrefetchGiven:        true,
+			ReadAheadKB:                 "16384",
 			ReaddirPrefetch:             true,
 			ReaddirPrefetchMaxFiles:     "64",
 			ReaddirPrefetchMaxFileBytes: "50000",

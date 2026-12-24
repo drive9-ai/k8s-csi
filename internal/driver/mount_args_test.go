@@ -181,6 +181,7 @@ func TestDrive9MountArgsIncludesExplicitMountTuning(t *testing.T) {
 		StagingTarget: "/stage",
 		Tuning: mountTuning{
 			ReaddirPrefetchGiven:        true,
+			ReadAheadKB:                 "0",
 			ReaddirPrefetch:             true,
 			ReaddirPrefetchMaxFiles:     "64",
 			ReaddirPrefetchMaxFileBytes: "50000",
@@ -200,6 +201,7 @@ func TestDrive9MountArgsIncludesExplicitMountTuning(t *testing.T) {
 		"--attr-ttl", "30s",
 		"--entry-ttl", "30s",
 		"--dir-ttl", "30s",
+		"--read-ahead-kb", "0",
 		"--readdir-prefetch",
 		"--readdir-prefetch-max-files", "64",
 		"--readdir-prefetch-max-file-bytes", "50000",

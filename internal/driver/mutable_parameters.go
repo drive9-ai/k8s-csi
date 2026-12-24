@@ -23,6 +23,7 @@ var supportedMutableMountParameters = map[string]struct{}{
 	paramLocalOnlyPatterns:           {},
 	paramRemoteOnlyPatterns:          {},
 	paramAppendLogPatterns:           {},
+	paramReadAheadKB:                 {},
 	paramReaddirPrefetch:             {},
 	paramReaddirPrefetchMaxFiles:     {},
 	paramReaddirPrefetchMaxFileBytes: {},

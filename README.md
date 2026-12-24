@@ -434,13 +434,23 @@ The optional tuning parameters have no CSI defaults:
 
 | Parameter                     | `drive9 mount` flag                 |
 | ----------------------------- | ----------------------------------- |
+| `readAheadKB`                 | `--read-ahead-kb`                   |
 | `readdirPrefetch`             | `--readdir-prefetch`                |
 | `readdirPrefetchMaxFiles`     | `--readdir-prefetch-max-files`      |
 | `readdirPrefetchMaxFileBytes` | `--readdir-prefetch-max-file-bytes` |
 | `readdirPrefetchMaxBytes`     | `--readdir-prefetch-max-bytes`      |
 | `writebackBatchWindow`        | `--writeback-batch-window`          |
 
-`readdirPrefetch` accepts `"true"` or `"false"`. Integer values must be
+`readAheadKB` is optional and requires a Drive9 CLI with `--read-ahead-kb`.
+Leave it unset to preserve Linux defaults without accessing sysfs. For large
+sequential reads, try `readAheadKB: "16384"` (16 MiB) in a dedicated
+VolumeAttributesClass. Use `"0"` to disable kernel read-ahead. Positive
+values must be page-aligned in KiB. Linux must allow the mount process to
+write the per-device sysfs attribute. If that write fails, a compatible CLI
+warns and continues mounting. Older CLIs reject unknown flags, so upgrade
+the CSI image before using this parameter.
+
+`readdirPrefetch` accepts `"true"` or `"false"`. Its integer limits must be
 positive. `writebackBatchWindow` uses a positive Go duration such as `20ms` and
 requires a compatible Drive9 CLI.
 
