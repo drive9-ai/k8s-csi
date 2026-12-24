@@ -109,6 +109,9 @@ func mountFlagArgument(arg string, name string) bool {
 }
 
 func appendMountTuningArgs(args []string, tuning mountTuning) []string {
+	if tuning.ReadAheadKB != "" {
+		args = append(args, "--read-ahead-kb", tuning.ReadAheadKB)
+	}
 	if tuning.ReaddirPrefetch {
 		args = append(args, "--readdir-prefetch")
 	}

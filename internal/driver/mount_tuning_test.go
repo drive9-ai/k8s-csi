@@ -21,6 +21,7 @@ func TestEffectiveMountTuning(t *testing.T) {
 		{
 			name: "configured",
 			in: map[string]string{
+				paramReadAheadKB:                 " 016384 ",
 				paramReaddirPrefetch:             "true",
 				paramReaddirPrefetchMaxFiles:     "064",
 				paramReaddirPrefetchMaxFileBytes: "50000",
@@ -29,6 +30,7 @@ func TestEffectiveMountTuning(t *testing.T) {
 			},
 			want: mountTuning{
 				ReaddirPrefetchGiven:        true,
+				ReadAheadKB:                 "16384",
 				ReaddirPrefetch:             true,
 				ReaddirPrefetchMaxFiles:     "64",
 				ReaddirPrefetchMaxFileBytes: "50000",
@@ -62,6 +64,10 @@ func TestEffectiveMountTuning(t *testing.T) {
 
 func TestEffectiveMountTuningRejectsInvalidValues(t *testing.T) {
 	tests := []map[string]string{
+		{paramReadAheadKB: ""},
+		{paramReadAheadKB: "-1"},
+		{paramReadAheadKB: "4MiB"},
+		{paramReadAheadKB: "4294967296"},
 		{paramReaddirPrefetch: ""},
 		{paramReaddirPrefetch: "yes"},
 		{paramReaddirPrefetchMaxFiles: ""},

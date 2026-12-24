@@ -63,7 +63,7 @@ func checkTextContracts() {
 				"readdirPrefetch:",
 				"readdirPrefetchMaxFiles:",
 				"readdirPrefetchMaxFileBytes:",
-				"readdirPrefetchMaxBytes:", "writebackBatchWindow:",
+				"readAheadKB:", "readdirPrefetchMaxBytes:", "writebackBatchWindow:",
 			},
 		},
 		{
@@ -80,7 +80,7 @@ func checkTextContracts() {
 				"localOnlyPatterns:", "remoteOnlyPatterns:", "appendLogPatterns:",
 				"readdirPrefetch:", "readdirPrefetchMaxFiles:",
 				"readdirPrefetchMaxFileBytes:",
-				"readdirPrefetchMaxBytes:", "writebackBatchWindow:",
+				"readAheadKB:", "readdirPrefetchMaxBytes:", "writebackBatchWindow:",
 			},
 		},
 		{

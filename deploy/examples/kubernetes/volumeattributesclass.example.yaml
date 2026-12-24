@@ -10,6 +10,8 @@ parameters:
   entryTTL: 60s
   dirTTL: 30s
   perfEnabled: "false"
+  # Optional for sequential reads with a compatible Drive9 CLI and writable sysfs.
+  # readAheadKB: "16384"
   readdirPrefetch: "true"
   readdirPrefetchMaxFiles: "64"
   readdirPrefetchMaxFileBytes: "50000"

@@ -837,6 +837,7 @@ func TestCreateVolumeStoresConfiguredMountTuning(t *testing.T) {
 	createResp, err := d.CreateVolume(context.Background(), &csi.CreateVolumeRequest{
 		Name: "pvc-tuning",
 		Parameters: pvcParams("pvc-tuning", "default", map[string]string{
+			paramReadAheadKB:                 "0",
 			paramReaddirPrefetch:             "true",
 			paramReaddirPrefetchMaxFiles:     "64",
 			paramReaddirPrefetchMaxFileBytes: "50000",
@@ -849,6 +850,7 @@ func TestCreateVolumeStoresConfiguredMountTuning(t *testing.T) {
 		t.Fatalf("CreateVolume error = %v", err)
 	}
 	assertVolumeContextMountTuning(t, createResp.GetVolume().GetVolumeContext(), mountTuning{
+		ReadAheadKB:                 "0",
 		ReaddirPrefetchGiven:        true,
 		ReaddirPrefetch:             true,
 		ReaddirPrefetchMaxFiles:     "64",
@@ -1094,6 +1096,7 @@ func TestCreateVolumeStoresMutableMountParameters(t *testing.T) {
 			paramGVisorCompat:                "true",
 			paramLocalOnlyPatterns:           " **/.cache/** \n**/tmp/**\n**/.cache/** ",
 			paramRemoteOnlyPatterns:          " **/tmp/**\n**/.tmp/** ",
+			paramReadAheadKB:                 "16384",
 			paramReaddirPrefetch:             "true",
 			paramReaddirPrefetchMaxFiles:     "64",
 			paramReaddirPrefetchMaxFileBytes: "50000",
@@ -1124,6 +1127,7 @@ func TestCreateVolumeStoresMutableMountParameters(t *testing.T) {
 		RemoteOnlyPatterns: []string{"**/tmp/**", "**/.tmp/**"},
 	})
 	assertVolumeContextMountTuning(t, ctx, mountTuning{
+		ReadAheadKB:                 "16384",
 		ReaddirPrefetchGiven:        true,
 		ReaddirPrefetch:             true,
 		ReaddirPrefetchMaxFiles:     "64",
@@ -1412,6 +1416,7 @@ func TestCreateVolumeRejectsInvalidMountTuning(t *testing.T) {
 
 	tests := []map[string]string{
 		{paramReaddirPrefetch: "yes"},
+		{paramReadAheadKB: "-1"},
 		{paramReaddirPrefetchMaxFiles: "0"},
 		{paramReaddirPrefetchMaxFileBytes: "-1"},
 		{paramReaddirPrefetchMaxBytes: "no"},
@@ -2200,6 +2205,9 @@ func assertVolumeContextMountPathPolicy(t *testing.T, ctx map[string]string, wan
 
 func assertVolumeContextMountTuning(t *testing.T, ctx map[string]string, want mountTuning) {
 	t.Helper()
+	if got := ctx[paramReadAheadKB]; got != want.ReadAheadKB {
+		t.Fatalf("volume context %s = %q, want %q", paramReadAheadKB, got, want.ReadAheadKB)
+	}
 	if got := ctx[paramReaddirPrefetch]; got != boolString(want.ReaddirPrefetch) {
 		t.Fatalf("volume context %s = %q, want %q", paramReaddirPrefetch, got, boolString(want.ReaddirPrefetch))
 	}
@@ -2220,6 +2228,7 @@ func assertVolumeContextMountTuning(t *testing.T, ctx map[string]string, want mo
 func assertVolumeContextMountTuningAbsent(t *testing.T, ctx map[string]string) {
 	t.Helper()
 	for _, key := range []string{
+		paramReadAheadKB,
 		paramReaddirPrefetch,
 		paramReaddirPrefetchMaxFiles,
 		paramReaddirPrefetchMaxFileBytes,
